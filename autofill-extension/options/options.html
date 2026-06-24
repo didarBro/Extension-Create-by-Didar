@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OneClick Apply — Settings</title>
+  <link rel="stylesheet" href="../styles/design-system.css">
+  <style>
+    body { min-height: 100vh; display: flex; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+      padding: 20px 12px;
+      display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 0 6px; }
+    .logo-icon { width: 32px; height: 32px; background: var(--color-accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .logo-name { font-size: 15px; font-weight: 700; }
+    .logo-version { font-size: 11px; color: var(--color-text-muted); }
+
+    .nav-section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); padding: 0 8px; margin: 16px 0 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: var(--radius-md);
+      cursor: pointer; transition: all var(--transition);
+      color: var(--color-text-secondary); font-size: 13px; font-weight: 500;
+    }
+    .nav-item:hover { background: var(--color-surface-2); color: var(--color-text); }
+    .nav-item.active { background: var(--color-accent-dim); color: var(--color-accent-hover); }
+    .nav-item-icon { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; padding: 12px 6px 0; border-top: 1px solid var(--color-border); }
+    .sidebar-footer-link { font-size: 12px; color: var(--color-text-muted); display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: var(--radius-sm); cursor: pointer; background: none; border: none; font-family: var(--font); width: 100%; }
+    .sidebar-footer-link:hover { color: var(--color-text); }
+
+    /* Main */
+    .main { flex: 1; padding: 32px 40px; max-width: 860px; overflow-y: auto; }
+    .page-header { margin-bottom: 28px; }
+    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .page-desc { font-size: 14px; color: var(--color-text-secondary); }
+
+    /* Tabs */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Profile grid */
+    .profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .profile-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: 16px; cursor: pointer;
+      transition: all var(--transition); position: relative;
+    }
+    .profile-card:hover { border-color: var(--color-border-light); }
+    .profile-card.selected { border-color: var(--color-accent); background: var(--color-accent-dim); }
+    .pc-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .pc-avatar {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--color-surface-2); color: var(--color-text-secondary);
+      display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700;
+    }
+    .profile-card.selected .pc-avatar { background: var(--color-accent); color: white; }
+    .pc-name { font-size: 14px; font-weight: 600; }
+    .pc-title { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+    .pc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+    .pc-actions { display: flex; gap: 6px; }
+    .active-badge { position: absolute; top: 10px; right: 10px; font-size: 10px; font-weight: 600; background: var(--color-success-dim); color: var(--color-success); padding: 2px 8px; border-radius: 99px; }
+
+    /* Form layout */
+    .form-section { margin-bottom: 32px; }
+    .form-section-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--color-text-muted); margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-grid.cols-1 { grid-template-columns: 1fr; }
+    .col-span-2 { grid-column: span 2; }
+
+    /* Settings rows */
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; border-bottom: 1px solid var(--color-border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-info { flex: 1; }
+    .setting-label { font-size: 14px; font-weight: 500; }
+    .setting-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+
+    /* History table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-surface-2); }
+    .status-select { background: transparent; border: none; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font); }
+
+    /* Inline alert */
+    .alert {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: var(--radius-md);
+      font-size: 13px; margin-bottom: 16px;
+    }
+    .alert-info { background: var(--color-accent-dim); border: 1px solid rgba(99,102,241,0.3); color: var(--color-accent-hover); }
+    .alert-success { background: var(--color-success-dim); border: 1px solid rgba(16,185,129,0.3); color: var(--color-success); }
+
+    /* Search */
+    .search-bar { position: relative; margin-bottom: 16px; }
+    .search-bar input { padding-left: 34px; }
+    .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); font-size: 15px; pointer-events: none; }
+
+    /* Empty */
+    .empty-box { text-align: center; padding: 40px 20px; color: var(--color-text-secondary); }
+    .empty-box .e-icon { font-size: 36px; margin-bottom: 12px; }
+    .empty-box p { font-size: 14px; }
+
+    /* Qa bank */
+    .qa-item { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px; }
+    .qa-q { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .qa-a { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+    .qa-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+    .section-actions { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-name">OneClick Apply</div>
+        <div class="logo-version">v1.0.0</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Profiles</div>
+    <div class="nav-item active" data-tab="profiles"><span class="nav-item-icon">👤</span> My Profiles</div>
+    <div class="nav-item" data-tab="edit-profile"><span class="nav-item-icon">✏️</span> Edit Profile</div>
+
+    <div class="nav-section-label">Tools</div>
+    <div class="nav-item" data-tab="qa-bank"><span class="nav-item-icon">💬</span> Q&A Bank</div>
+    <div class="nav-item" data-tab="history"><span class="nav-item-icon">📋</span> Application History</div>
+
+    <div class="nav-section-label">Config</div>
+    <div class="nav-item" data-tab="settings"><span class="nav-item-icon">⚙️</span> Settings</div>
+    <div class="nav-item" data-tab="data"><span class="nav-item-icon">💾</span> Data & Privacy</div>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-footer-link" onclick="window.open('https://github.com')">📖 Documentation</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ── Profiles Tab ── -->
+    <div class="tab-panel active" id="tab-profiles">
+      <div class="page-header">
+        <div class="page-title">My Profiles</div>
+        <div class="page-desc">Manage multiple profiles for different job types or roles.</div>
+      </div>
+      <div class="profile-grid" id="profileGrid"></div>
+      <button class="btn btn-primary" id="newProfileBtn">+ Create New Profile</button>
+    </div>
+
+    <!-- ── Edit Profile Tab ── -->
+    <div class="tab-panel" id="tab-edit-profile">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+          <div class="page-title" id="editProfileTitle">New Profile</div>
+          <span class="badge badge-accent" id="editingBadge" style="display:none">Editing</span>
+        </div>
+        <div class="page-desc">Fill in your information — the more you add, the better the autofill.</div>
+      </div>
+
+      <form id="profileForm">
+        <input type="hidden" id="editProfileId">
+
+        <div class="form-section">
+          <div class="form-section-title">Personal Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">First Name *</label>
+              <input type="text" class="form-input" id="f-firstName" placeholder="John" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name *</label>
+              <input type="text" class="form-input" id="f-lastName" placeholder="Doe" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" class="form-input" id="f-email" placeholder="john@example.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" class="form-input" id="f-phone" placeholder="+880 1700 000000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date of Birth</label>
+              <input type="date" class="form-input" id="f-dob">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <select class="form-select" id="f-gender">
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nationality</label>
+              <input type="text" class="form-input" id="f-nationality" placeholder="Bangladeshi">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Address</div>
+          <div class="form-grid cols-1">
+            <div class="form-group">
+              <label class="form-label">Street Address</label>
+              <input type="text" class="form-input" id="f-address" placeholder="House 12, Road 5, Block A">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address Line 2</label>
+              <input type="text" class="form-input" id="f-address2" placeholder="Apt, Suite, Unit (optional)">
+            </div>
+          </div>
+          <div class="form-grid cols-3" style="margin-top:14px">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <input type="text" class="form-input" id="f-city" placeholder="Dhaka">
+            </div>
+            <div class="form-group">
+              <label class="form-label">State / Division</label>
+              <input type="text" class="form-input" id="f-state" placeholder="Dhaka Division">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <input type="text" class="form-input" id="f-country" placeholder="Bangladesh">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Postal Code</label>
+              <input type="text" class="form-input" id="f-zip" placeholder="1200">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Professional Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Current Job Title</label>
+              <input type="text" class="form-input" id="f-jobTitle" placeholder="Software Engineer">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Current Company</label>
+              <input type="text" class="form-input" id="f-company" placeholder="Acme Corp">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Years of Experience</label>
+              <input type="text" class="form-input" id="f-experience" placeholder="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notice Period</label>
+              <input type="text" class="form-input" id="f-noticePeriod" placeholder="2 weeks / Immediate">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expected Salary</label>
+              <input type="text" class="form-input" id="f-expectedSalary" placeholder="60,000 BDT">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Current Salary</label>
+              <input type="text" class="form-input" id="f-currentSalary" placeholder="50,000 BDT">
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Key Skills (comma-separated)</label>
+              <input type="text" class="form-input" id="f-skills" placeholder="JavaScript, React, Node.js, Python">
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Professional Summary</label>
+              <textarea class="form-textarea" id="f-summary" rows="3" placeholder="Brief professional bio for About Me / Summary fields…"></textarea>
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Cover Letter Template</label>
+              <textarea class="form-textarea" id="f-coverLetter" rows="4" placeholder="Default cover letter text. Use {{company}} and {{role}} as placeholders…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Education</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">University / College</label>
+              <input type="text" class="form-input" id="f-university" placeholder="BUET / DU / NSU">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Degree</label>
+              <input type="text" class="form-input" id="f-degree" placeholder="B.Sc in Computer Science">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Major / Field of Study</label>
+              <input type="text" class="form-input" id="f-major" placeholder="Computer Science">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Graduation Year</label>
+              <input type="text" class="form-input" id="f-graduationYear" placeholder="2020">
+            </div>
+            <div class="form-group">
+              <label class="form-label">GPA / CGPA / Result</label>
+              <input type="text" class="form-input" id="f-gpa" placeholder="3.75 / 4.00">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Social & Online Profiles</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">LinkedIn URL</label>
+              <input type="url" class="form-input" id="f-linkedin" placeholder="https://linkedin.com/in/yourname">
+            </div>
+            <div class="form-group">
+              <label class="form-label">GitHub URL</label>
+              <input type="url" class="form-input" id="f-github" placeholder="https://github.com/yourname">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Portfolio / Website</label>
+              <input type="url" class="form-input" id="f-portfolio" placeholder="https://yoursite.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Twitter / X</label>
+              <input type="url" class="form-input" id="f-twitter" placeholder="https://x.com/yourhandle">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Work Authorization</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Work Authorization Status</label>
+              <select class="form-select" id="f-workAuth">
+                <option value="">Select</option>
+                <option value="Citizen">Citizen</option>
+                <option value="Permanent Resident">Permanent Resident</option>
+                <option value="Work Visa">Work Visa</option>
+                <option value="Student Visa">Student Visa</option>
+                <option value="Not authorized">Not authorized</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Require Visa Sponsorship?</label>
+              <select class="form-select" id="f-requireSponsorship">
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px;padding-top:20px;border-top:1px solid var(--color-border)">
+          <button type="submit" class="btn btn-primary btn-lg" id="saveProfileBtn">Save Profile</button>
+          <button type="button" class="btn btn-secondary" id="cancelEditBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="deleteProfileBtn" style="display:none;margin-left:auto">Delete Profile</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ── Q&A Bank Tab ── -->
+    <div class="tab-panel" id="tab-qa-bank">
+      <div class="page-header">
+        <div class="page-title">Q&A Bank</div>
+        <div class="page-desc">Save answers to common job application questions for instant autofill.</div>
+      </div>
+      <div class="section-actions">
+        <div></div>
+        <button class="btn btn-primary" id="addQABtn">+ Add Q&A</button>
+      </div>
+      <div id="qaList"></div>
+
+      <!-- Q&A Form -->
+      <div id="qaForm" style="display:none" class="card" style="margin-top:16px">
+        <h2 style="margin-bottom:14px;font-size:15px">Add / Edit Answer</h2>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Question / Trigger phrase</label>
+          <input type="text" class="form-input" id="qa-question" placeholder="Why do you want to work here?">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Your Answer</label>
+          <textarea class="form-textarea" id="qa-answer" rows="4" placeholder="I am passionate about…"></textarea>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" id="saveQABtn">Save</button>
+          <button class="btn btn-ghost" id="cancelQABtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── History Tab ── -->
+    <div class="tab-panel" id="tab-history">
+      <div class="page-header">
+        <div class="page-title">Application History</div>
+        <div class="page-desc">Every job application submitted using OneClick Apply.</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="search-bar" style="flex:1;max-width:300px;margin-bottom:0">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="form-input" id="historySearch" placeholder="Search company, role…">
+        </div>
+        <button class="btn btn-secondary btn-sm" id="exportCSVBtn">↓ Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company / Page</th>
+              <th>Profile</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-box" id="historyEmpty" style="display:none">
+        <div class="e-icon">📋</div>
+        <p>No applications logged yet. They'll appear here after you autofill a form.</p>
+      </div>
+    </div>
+
+    <!-- ── Settings Tab ── -->
+    <div class="tab-panel" id="tab-settings">
+      <div class="page-header">
+        <div class="page-title">Settings</div>
+        <div class="page-desc">Customise how OneClick Apply behaves.</div>
+      </div>
+      <div class="card">
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Show fill preview</div>
+            <div class="setting-desc">Review which fields will be filled before confirming.</div>
+          </div>
+          <div class="toggle-wrap"><div class="toggle" id="s-showPreview" data-key="showPreview"></div></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Highlight filled fields</div>
+            <div class="setting-desc">Show a purple outline on fields that were filled.</div>
+          </div>
+          <div class="toggle-wrap"><div class="toggle" id="s-highlightFields" data-key="highlightFields"></div></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Track applications</div>
+            <div class="setting-desc">Automatically log each form submission to your history.</div>
+          </div>
+          <div class="toggle-wrap"><div class="toggle" id="s-trackApplications" data-key="trackApplications"></div></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Keyboard shortcut (Alt+F)</div>
+            <div class="setting-desc">Trigger autofill without opening the popup.</div>
+          </div>
+          <div class="toggle-wrap"><div class="toggle" id="s-keyboardShortcut" data-key="keyboardShortcut"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Data Tab ── -->
+    <div class="tab-panel" id="tab-data">
+      <div class="page-header">
+        <div class="page-title">Data & Privacy</div>
+        <div class="page-desc">All data is stored locally on your device. Nothing is sent to any server.</div>
+      </div>
+      <div class="alert alert-info" style="margin-bottom:20px">
+        🔒 Your profile data never leaves your browser. OneClick Apply has no servers and no accounts.
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2 style="font-size:15px;margin-bottom:14px">Export Data</h2>
+        <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:14px">Download all profiles, Q&A bank, and settings as a JSON file. Use this for backup or transferring to another device.</p>
+        <button class="btn btn-secondary" id="exportDataBtn">↓ Export All Data</button>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2 style="font-size:15px;margin-bottom:14px">Import Data</h2>
+        <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:14px">Restore from a previously exported JSON file. This will merge with your existing data.</p>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+        <button class="btn btn-secondary" id="importDataBtn">↑ Import JSON</button>
+      </div>
+      <div class="card">
+        <h2 style="font-size:15px;margin-bottom:14px;color:var(--color-danger)">Danger Zone</h2>
+        <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:14px">Permanently delete all profiles, history, and settings. This cannot be undone.</p>
+        <button class="btn btn-danger" id="clearAllDataBtn">Delete All Data</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="../utils/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

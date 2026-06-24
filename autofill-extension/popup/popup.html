@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OneClick Apply</title>
+  <link rel="stylesheet" href="../styles/design-system.css">
+  <style>
+    body { width: 320px; min-height: 400px; overflow-x: hidden; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-icon {
+      width: 28px; height: 28px; background: var(--color-accent);
+      border-radius: 7px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .logo-name { font-size: 14px; font-weight: 600; }
+    .logo-sub { font-size: 10px; color: var(--color-text-muted); }
+    .header-actions { display: flex; gap: 4px; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 7px; border: none;
+      background: transparent; color: var(--color-text-secondary);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; transition: all var(--transition);
+    }
+    .icon-btn:hover { background: var(--color-surface-2); color: var(--color-text); }
+
+    /* Profile section */
+    .section { padding: 14px 16px; border-bottom: 1px solid var(--color-border); }
+    .section-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); margin-bottom: 10px; }
+
+    .profile-selector {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--color-surface-2); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); padding: 8px 10px; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .profile-selector:hover { border-color: var(--color-border-light); }
+    .profile-avatar {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--color-accent-dim); color: var(--color-accent-hover);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; flex-shrink: 0;
+    }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-meta { font-size: 11px; color: var(--color-text-muted); margin-top: 1px; }
+    .profile-chevron { color: var(--color-text-muted); font-size: 14px; }
+
+    /* Profile dropdown */
+    .profile-dropdown {
+      display: none; position: absolute; top: 0; left: 0; right: 0;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow);
+      z-index: 10; margin: 8px; overflow: hidden;
+    }
+    .profile-dropdown.open { display: block; }
+    .dropdown-header { padding: 12px 14px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; }
+    .dropdown-header h2 { font-size: 13px; }
+    .profile-list { max-height: 220px; overflow-y: auto; }
+    .profile-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; cursor: pointer; transition: background var(--transition);
+    }
+    .profile-item:hover { background: var(--color-surface-2); }
+    .profile-item.active { background: var(--color-accent-dim); }
+    .profile-item.active .profile-name { color: var(--color-accent-hover); }
+    .profile-item-avatar {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--color-surface-2); color: var(--color-text-secondary);
+      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0;
+    }
+    .profile-item.active .profile-item-avatar { background: var(--color-accent-dim); color: var(--color-accent-hover); }
+    .profile-item-check { margin-left: auto; color: var(--color-accent); font-size: 14px; display: none; }
+    .profile-item.active .profile-item-check { display: block; }
+    .dropdown-footer { padding: 10px 14px; border-top: 1px solid var(--color-border); }
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--color-surface-2); border-radius: var(--radius-md); padding: 8px 10px; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 600; color: var(--color-text); }
+    .stat-lbl { font-size: 10px; color: var(--color-text-muted); margin-top: 1px; }
+    .stat-val.accent { color: var(--color-accent-hover); }
+    .stat-val.success { color: var(--color-success); }
+
+    /* Fill button */
+    .fill-section { padding: 14px 16px; }
+    .fill-btn {
+      width: 100%; padding: 12px; background: var(--color-accent);
+      border: none; border-radius: var(--radius-md); color: white;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all var(--transition); font-family: var(--font);
+    }
+    .fill-btn:hover { background: var(--color-accent-hover); transform: translateY(-1px); }
+    .fill-btn:active { transform: translateY(0); }
+    .fill-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .fill-btn-sub { font-size: 11px; opacity: 0.75; font-weight: 400; }
+
+    /* Preview panel */
+    .preview-panel { display: none; }
+    .preview-panel.visible { display: block; }
+    .preview-list { max-height: 180px; overflow-y: auto; padding: 0 16px 4px; }
+    .preview-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid var(--color-border);
+      font-size: 12px;
+    }
+    .preview-item:last-child { border-bottom: none; }
+    .preview-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .preview-dot.ready { background: var(--color-success); }
+    .preview-dot.missing { background: var(--color-warning); }
+    .preview-key { color: var(--color-text-secondary); min-width: 90px; flex-shrink: 0; }
+    .preview-val { color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .preview-val.empty { color: var(--color-text-muted); font-style: italic; }
+
+    /* Empty state */
+    .empty-state { padding: 24px 16px; text-align: center; }
+    .empty-icon { font-size: 32px; margin-bottom: 10px; }
+    .empty-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .empty-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 14px; }
+
+    /* Footer */
+    .popup-footer {
+      padding: 10px 16px; border-top: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-link { font-size: 12px; color: var(--color-text-muted); background: none; border: none; cursor: pointer; font-family: var(--font); transition: color var(--transition); }
+    .footer-link:hover { color: var(--color-accent); }
+
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-success); display: inline-block; margin-right: 5px; }
+    .status-dot.inactive { background: var(--color-warning); }
+    .status-label { font-size: 11px; color: var(--color-text-muted); }
+
+    .relative { position: relative; }
+
+    /* Loading */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
+  </style>
+</head>
+<body>
+  <div class="relative" id="app">
+
+    <!-- Profile dropdown (overlay) -->
+    <div class="profile-dropdown" id="profileDropdown">
+      <div class="dropdown-header">
+        <h2>Switch Profile</h2>
+        <button class="icon-btn" id="closeDropdown" title="Close">✕</button>
+      </div>
+      <div class="profile-list" id="profileList"></div>
+      <div class="dropdown-footer">
+        <button class="btn btn-secondary btn-full btn-sm" id="addProfileBtn">+ New Profile</button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <div class="logo-name">OneClick Apply</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
+      </div>
+    </div>
+
+    <!-- No profiles state -->
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">No profile yet</div>
+      <div class="empty-desc">Create your first profile to start filling job applications automatically.</div>
+      <button class="btn btn-primary btn-full" id="createFirstProfile">Create Profile</button>
+    </div>
+
+    <!-- Main content -->
+    <div id="mainContent">
+      <!-- Profile -->
+      <div class="section">
+        <div class="section-title">Active Profile</div>
+        <div class="profile-selector" id="profileSelector">
+          <div class="profile-avatar" id="profileAvatar">?</div>
+          <div class="profile-info">
+            <div class="profile-name" id="profileName">Loading…</div>
+            <div class="profile-meta" id="profileMeta">—</div>
+          </div>
+          <span class="profile-chevron">▾</span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="section">
+        <div class="section-title">Page Info</div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-val accent" id="fieldCount">—</div>
+            <div class="stat-lbl">Fields</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val success" id="fillableCount">—</div>
+            <div class="stat-lbl">Fillable</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="appCount">—</div>
+            <div class="stat-lbl">Applied</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview panel -->
+      <div class="preview-panel" id="previewPanel">
+        <div class="section" style="padding-bottom:6px">
+          <div class="section-title">Preview — what will be filled</div>
+        </div>
+        <div class="preview-list" id="previewList"></div>
+        <div style="padding: 10px 16px; display:flex; gap:8px;">
+          <button class="btn btn-primary" style="flex:1" id="confirmFill">Fill Now</button>
+          <button class="btn btn-ghost btn-sm" id="cancelPreview">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Fill button -->
+      <div class="fill-section" id="fillSection">
+        <button class="fill-btn" id="fillBtn">
+          <span id="fillBtnIcon">⚡</span>
+          <span>
+            <span id="fillBtnText">Fill this form</span><br>
+            <span class="fill-btn-sub" id="fillBtnSub">Alt+F to trigger anywhere</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <div class="popup-footer">
+        <div>
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-label" id="statusLabel">Checking page…</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="footer-link" id="historyBtn">History</button>
+          <button class="footer-link" id="optionsBtn">Options</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="../utils/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
